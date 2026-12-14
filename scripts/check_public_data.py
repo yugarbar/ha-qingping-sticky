@@ -17,7 +17,6 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-PUBLIC_OWNER = "yugar"
 _MIN_QUOTED_SECRET_LENGTH = 8
 _MIN_BARE_SECRET_LENGTH = 16
 _STANDARD_PORTS = frozenset({80, 443})
@@ -57,7 +56,10 @@ _ENTITY_ID_RE = re.compile(
     r"number|select|device_tracker|camera|lock|update|vacuum|water_heater)"
     r"\.(?:[a-z0-9_]*_[0-9a-f]{4,12}|[0-9a-f]{6,12})(?![0-9a-f])"
 )
-_PERSONAL_PATH_RE = re.compile(r"(?i)\b[a-z]:[/\\]users[/\\](?P<user>[^<>\"'|\s\\/]+)")
+_PERSONAL_PATH_RE = re.compile(
+    r"(?i)\b[a-z]:[/\\]users[/\\][^\s<>\"'|\\/]+"
+    r"|\b[a-z]:[/\\]documents[/\\][^\s<>\"'|]+"
+)
 _GENERATED_SEGMENTS = frozenset(
     {"_cache", "builds", "__pycache__", ".pytest_cache", ".ruff_cache"}
 )
@@ -139,9 +141,8 @@ def _line_categories(line: str) -> list[str]:
             categories.append("identifying-local-reference")
     if _ENTITY_ID_RE.search(line):
         categories.append("identifying-local-reference")
-    for match in _PERSONAL_PATH_RE.finditer(line):
-        if match.group("user").lower() != PUBLIC_OWNER:
-            categories.append("personal-path")
+    if _PERSONAL_PATH_RE.search(line):
+        categories.append("personal-path")
     return categories
 
 

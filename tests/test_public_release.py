@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.check_public_data import scan_paths, scan_text  # noqa: E402
+from scripts.check_public_data import main, scan_paths, scan_text  # noqa: E402
 
 
 def _private_ip() -> str:
@@ -42,10 +42,27 @@ def test_scan_text_flags_private_network_address():
     ]
 
 
+def _public_owner_path() -> str:
+    """Assembled at runtime so tracked source holds no complete user path."""
+    return "C:" + "\\Users\\" + "yugar" + "\\AppData\\roaming.txt"
+
+
+def _documents_path() -> str:
+    """Assembled at runtime so tracked source holds no complete user path."""
+    return "D:" + "\\Documents\\" + "repo" + "\\notes.txt"
+
+
 def test_scan_text_flags_personal_windows_path():
-    findings = scan_text("session.log", "cache under " + _personal_path() + " removed\n")
+    text = (
+        "cache under " + _personal_path() + " removed\n"
+        + "profile at " + _public_owner_path() + " synced\n"
+        + "release notes at " + _documents_path() + " archived\n"
+    )
+    findings = scan_text("session.log", text)
     assert [(finding.line, finding.category) for finding in findings] == [
-        (1, "personal-path")
+        (1, "personal-path"),
+        (2, "personal-path"),
+        (3, "personal-path"),
     ]
 
 
@@ -69,8 +86,8 @@ def test_scan_text_allows_documentation_ranges_and_placeholders():
     text = "\n".join(
         [
             "example router uses 192.0.2.10 per RFC 5737",
-            "run with token = <your-token> and env = <path-to-env>",
-            "profile at C:" + "\\Users\\" + "<path-to-env>" + " documented",
+            "run with token = '<your-token>' and env = <path-to-env>",
+            "standard docs at http://localhost:80 and homeassistant.local:8123",
             "dashboard docs at homeassistant.local:8123 for example",
         ]
     )
@@ -88,3 +105,19 @@ def test_scan_paths_rejects_credential_and_generated_files(tmp_path):
     categories = {(finding.path, finding.category) for finding in findings}
     assert (str(env_file), "credential-file") in categories
     assert (str(junk), "generated-artifact") in categories
+
+
+def test_main_reports_category_only_and_exit_codes(tmp_path, capsys):
+    secret = _credential_literal()
+    flagged = tmp_path / "notes.md"
+    flagged.write_text("token = '" + secret + "'\n", encoding="utf-8")
+    clean = tmp_path / "docs.md"
+    clean.write_text("nothing to see here\n", encoding="utf-8")
+
+    assert main([str(flagged)]) == 1
+    output = capsys.readouterr().out
+    assert output == str(flagged) + ":1: credential\n"
+    assert secret not in output
+
+    assert main([str(clean)]) == 0
+    assert capsys.readouterr().out == ""
