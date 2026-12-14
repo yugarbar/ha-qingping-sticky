@@ -1,0 +1,43 @@
+Qingping Sticky
+Copyright 2026 Yugar
+https://github.com/yugar/ha-qingping-sticky
+
+This product includes software derived from the Home Assistant Core
+integration "qingping", available at https://github.com/home-assistant/core,
+taken at baseline 2026.12.2. That upstream material is Copyright (c) The
+Home Assistant Authors and is licensed under the Apache License, Version 2.0
+(see LICENSE).
+
+License scope:
+
+- The following upstream-derived files are behavior-modified for
+  Qingping Sticky and are licensed under the Apache License, Version 2.0.
+  Each carries an in-file SPDX header:
+
+    custom_components/qingping/__init__.py
+    custom_components/qingping/binary_sensor.py
+    custom_components/qingping/const.py
+    custom_components/qingping/coordinator.py
+    custom_components/qingping/sensor.py
+
+- The following upstream-derived files are unchanged apart from their
+  in-file license header and are licensed under the Apache License,
+  Version 2.0:
+
+    custom_components/qingping/config_flow.py
+    custom_components/qingping/device.py
+
+- JSON files carry their license scope here in NOTICE because JSON
+  permits no comments: custom_components/qingping/manifest.json,
+  custom_components/qingping/strings.json, and
+  custom_components/qingping/translations/en.json are upstream-derived
+  and licensed under the Apache License, Version 2.0, while hacs.json
+  is original to this project and licensed under the MIT License
+  (see LICENSE-MIT).
+
+- The following files are original to this project and are licensed
+  under the MIT License (see LICENSE-MIT):
+
+    scripts/check_public_data.py
+    tests/test_public_release.py
+    tests/test_release_metadata.py

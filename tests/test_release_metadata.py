@@ -1,0 +1,203 @@
+"""Release metadata, licensing, and runtime translation tests for Qingping Sticky."""
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Yugar
+
+import ast
+import json
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+COMPONENT = REPO_ROOT / "custom_components" / "qingping"
+
+MANIFEST_KEYS = [
+    "domain",
+    "name",
+    "bluetooth",
+    "categories",
+    "codeowners",
+    "config_flow",
+    "connectivity",
+    "dependencies",
+    "documentation",
+    "integration_type",
+    "iot_class",
+    "issue_tracker",
+    "requirements",
+    "version",
+]
+
+UPSTREAM_DERIVED_FILES = (
+    "__init__.py",
+    "binary_sensor.py",
+    "config_flow.py",
+    "const.py",
+    "coordinator.py",
+    "device.py",
+    "sensor.py",
+)
+
+BEHAVIOR_MODIFIED_FILES = (
+    "__init__.py",
+    "binary_sensor.py",
+    "const.py",
+    "coordinator.py",
+    "sensor.py",
+)
+
+APACHE_SPDX = "# SPDX-License-Identifier: Apache-2.0"
+MODIFIED_MARKER = "# Modified for Qingping Sticky; see NOTICE."
+MIT_SPDX = "# SPDX-License-Identifier: MIT"
+COPYRIGHT_MARKER = "# Copyright (c) 2026 Yugar"
+
+
+def _read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _header_after_docstring(path: Path) -> list[str]:
+    source = path.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    docstring = tree.body[0]
+    assert isinstance(docstring, ast.Expr) and isinstance(docstring.value, ast.Constant)
+    lines = (line.strip() for line in source.splitlines()[docstring.end_lineno :])
+    return [line for line in lines if line]
+
+
+def _leaf_paths(value, prefix: tuple = ()) -> set[tuple]:
+    if isinstance(value, dict):
+        paths: set[tuple] = set()
+        for key, child in value.items():
+            paths |= _leaf_paths(child, prefix + (key,))
+        return paths
+    return {prefix}
+
+
+def test_manifest_contains_public_release_metadata():
+    manifest = _read_json(COMPONENT / "manifest.json")
+    assert manifest["domain"] == "qingping"
+    assert manifest["name"] == "Qingping Sticky"
+    assert manifest["codeowners"] == ["@yugar"]
+    assert (
+        manifest["documentation"]
+        == "https://github.com/yugar/ha-qingping-sticky#readme"
+    )
+    assert (
+        manifest["issue_tracker"]
+        == "https://github.com/yugar/ha-qingping-sticky/issues"
+    )
+    assert manifest["version"] == "1.0.0"
+    assert manifest["config_flow"] is True
+    assert manifest["integration_type"] == "device"
+    assert manifest["iot_class"] == "local_push"
+    assert manifest["connectivity"] == ["bluetooth"]
+    assert manifest["dependencies"] == ["bluetooth_adapters"]
+    assert manifest["requirements"] == ["qingping-ble==1.3.0"]
+    assert manifest["bluetooth"] == [
+        {"connectable": False, "local_name": "Qingping*"},
+        {"connectable": False, "local_name": "Lee Guitars*"},
+        {
+            "connectable": False,
+            "service_data_uuid": "0000fdcd-0000-1000-8000-00805f9b34fb",
+        },
+    ]
+    assert manifest["categories"] == [
+        "sensors.temperature_humidity",
+        "sensors.air_quality",
+    ]
+    assert list(manifest) == MANIFEST_KEYS
+
+
+def test_manifest_does_not_claim_upstream_quality_scale():
+    manifest = _read_json(COMPONENT / "manifest.json")
+    assert "quality_scale" not in manifest
+
+
+def test_runtime_translation_contains_literal_english():
+    translation_path = COMPONENT / "translations" / "en.json"
+    assert translation_path.is_file()
+    strings = _read_json(COMPONENT / "strings.json")
+    translation = _read_json(translation_path)
+    assert _leaf_paths(translation) == _leaf_paths(strings)
+    assert "[%key:" not in translation_path.read_text(encoding="utf-8")
+    assert translation["config"]["abort"]["already_configured"] == (
+        "Device is already configured"
+    )
+    assert translation["config"]["abort"]["no_devices_found"] == "No devices found"
+    assert translation["config"]["abort"]["not_supported"] == "Device not supported"
+    assert translation["config"]["flow_title"] == "{name}"
+    assert translation["config"]["step"]["bluetooth_confirm"]["description"] == (
+        "Do you want to set up {name}?"
+    )
+    assert translation["config"]["step"]["user"]["data"]["address"] == "Device"
+    assert translation["config"]["step"]["user"]["data_description"]["address"] == (
+        "Select the Qingping device you want to set up"
+    )
+    assert translation["config"]["step"]["user"]["description"] == (
+        "Pick a device to set up from the list of discovered devices"
+    )
+
+
+def test_hacs_metadata_targets_the_custom_integration():
+    hacs_path = REPO_ROOT / "hacs.json"
+    assert hacs_path.is_file()
+    hacs = _read_json(hacs_path)
+    assert list(hacs) == ["name", "content_in_root", "render_readme", "homeassistant"]
+    assert hacs["name"] == "Qingping Sticky"
+    assert hacs["content_in_root"] is False
+    assert hacs["render_readme"] is True
+    assert hacs["homeassistant"] == "2026.12.2"
+
+
+def test_license_files_exist():
+    license_path = REPO_ROOT / "LICENSE"
+    license_mit_path = REPO_ROOT / "LICENSE-MIT"
+    assert license_path.is_file()
+    assert license_mit_path.is_file()
+    license_text = license_path.read_text(encoding="utf-8")
+    license_mit_text = license_mit_path.read_text(encoding="utf-8")
+    assert "Apache License" in license_text
+    assert "Version 2.0, January 2004" in license_text
+    assert "http://www.apache.org/licenses/" in license_text
+    assert "MIT License" in license_mit_text
+    assert "Permission is hereby granted, free of charge" in license_mit_text
+    assert "Copyright (c) 2026 Yugar" in license_mit_text
+
+
+def test_notice_records_upstream_and_file_scope():
+    notice_path = REPO_ROOT / "NOTICE"
+    assert notice_path.is_file()
+    notice = notice_path.read_text(encoding="utf-8")
+    assert "Qingping Sticky" in notice
+    assert "Copyright 2026 Yugar" in notice
+    assert "https://github.com/home-assistant/core" in notice
+    assert "2026.12.2" in notice
+    assert "Home Assistant Authors" in notice
+    for name in BEHAVIOR_MODIFIED_FILES:
+        assert name in notice, name
+    for name in (
+        "config_flow.py",
+        "device.py",
+        "manifest.json",
+        "strings.json",
+        "translations/en.json",
+    ):
+        assert name in notice, name
+    assert "hacs.json" in notice
+    assert "scripts/check_public_data.py" in notice
+    assert "tests/test_public_release.py" in notice
+    assert "tests/test_release_metadata.py" in notice
+    assert "no comments" in notice
+
+
+def test_python_source_headers_record_license_scope():
+    for name in UPSTREAM_DERIVED_FILES:
+        header = _header_after_docstring(COMPONENT / name)
+        assert header[0] == APACHE_SPDX, name
+        if name in BEHAVIOR_MODIFIED_FILES:
+            assert header[1] == MODIFIED_MARKER, name
+    for name in sorted(set(UPSTREAM_DERIVED_FILES) - set(BEHAVIOR_MODIFIED_FILES)):
+        source = (COMPONENT / name).read_text(encoding="utf-8")
+        assert "Modified for Qingping Sticky" not in source, name
+    header = _header_after_docstring(Path(__file__))
+    assert header[0] == MIT_SPDX
+    assert header[1] == COPYRIGHT_MARKER
