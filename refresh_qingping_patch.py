@@ -16,9 +16,12 @@ fails when they are missing; a build-only run never requires a token.
 
 The upstream files are cached under _cache/<tag>/, so once a version has been
 downloaded successfully the script also works with no internet connection
-(--offline). A tag that does not exist upstream is an error: the script never
-silently builds from a different branch, so upstream drift can never change
-the declared baseline.
+(--offline). A cached copy is only reused when a sidecar SHA-256 manifest
+(_cache/<tag>/qingping.sha256.json) validates every upstream file; a stale or
+corrupted cache is redownloaded, or fails clearly with --offline, instead of
+being used silently. A tag that does not exist upstream is an error: the
+script never silently builds from a different branch, so upstream drift can
+never change the declared baseline.
 
 Options:
     --version VER   build this HA tag (required unless --deploy detects it)
@@ -42,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import json
 import pathlib
 import re
@@ -57,6 +61,9 @@ import urllib.request
 HERE = pathlib.Path(__file__).resolve().parent
 PATCHER = HERE / "patch_qingping_sleepy_device.py"
 CACHE_ROOT = HERE / "_cache"
+# Sidecar SHA-256 manifest for a cached tag; lives beside the cached payload
+# directory so it can never leak into a build.
+CACHE_SIDECAR = "qingping.sha256.json"
 # The checked-in public payload this project ships; its translations are the
 # canonical release material.
 PUBLIC_COMPONENT = HERE / "custom_components" / "qingping"
@@ -382,13 +389,53 @@ def fetch_component_file(tag: str, name: str) -> tuple[str, str]:
     raise TagNotFound(f"{tag}/{name}")
 
 
-def cache_complete(directory: pathlib.Path) -> bool:
-    """True when every upstream component file is present and non-empty."""
-    if not directory.is_dir():
+def _sha256_file(path: pathlib.Path) -> str:
+    """Hex SHA-256 of a file's bytes."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _write_cache_manifest(tag: str) -> None:
+    """Record the SHA-256 of every cached upstream file beside the payload."""
+    cache_dir = CACHE_ROOT / tag / "qingping"
+    hashes = {name: _sha256_file(cache_dir / name) for name in UPSTREAM_FILES}
+    (CACHE_ROOT / tag / CACHE_SIDECAR).write_text(
+        json.dumps(hashes, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
+def cache_valid(tag: str) -> bool:
+    """True when the cached upstream copy matches its sidecar SHA-256 manifest.
+
+    A legacy cache without the manifest, a payload with missing or extra
+    files, an empty file, and any hash mismatch are all invalid: a cache that
+    cannot be proven to match what was downloaded must never be used
+    silently.
+    """
+    cache_dir = CACHE_ROOT / tag / "qingping"
+    sidecar = CACHE_ROOT / tag / CACHE_SIDECAR
+    if not cache_dir.is_dir() or not sidecar.is_file():
+        return False
+    try:
+        recorded = json.loads(sidecar.read_text(encoding="utf-8"))
+        present = {entry.name for entry in cache_dir.iterdir()}
+    except (OSError, json.JSONDecodeError):
+        return False
+    if not isinstance(recorded, dict) or set(recorded) != set(UPSTREAM_FILES):
+        return False
+    if present != set(UPSTREAM_FILES):
         return False
     for name in UPSTREAM_FILES:
-        path = directory / name
-        if not path.is_file() or path.stat().st_size == 0:
+        path = cache_dir / name
+        try:
+            if path.stat().st_size == 0 or _sha256_file(path) != recorded[name]:
+                return False
+        except OSError:
             return False
     return True
 
@@ -406,35 +453,50 @@ def _compile_check(outdir: pathlib.Path) -> None:
 def download_component(
     tag: str, outdir: pathlib.Path, force: bool = False, offline: bool = False
 ) -> str:
-    """Fetch the upstream qingping component for the given HA tag (with cache)."""
+    """Fetch the upstream qingping component for the given HA tag (with cache).
+
+    The cache is only reused when its sidecar SHA-256 manifest validates every
+    upstream file. Anything stale or corrupted triggers a fresh download
+    (online) or a clear failure (--offline) instead of silent drift, and only
+    validated upstream files are ever copied into the output.
+    """
     cache_dir = CACHE_ROOT / tag / "qingping"
-    if not force and cache_complete(cache_dir):
-        print(f"  using cached upstream copy: {cache_dir}")
-        if outdir.exists():
-            shutil.rmtree(outdir)
-        shutil.copytree(cache_dir, outdir)
-        return tag
-    if offline:
-        raise SystemExit(f"offline mode and no cached copy for {tag} in {cache_dir}")
-    if cache_dir.exists():
-        shutil.rmtree(cache_dir)
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    for name in UPSTREAM_FILES:
-        try:
-            data, transport = fetch_component_file(tag, name)
-            print(f"  fetched {name} ({len(data)} bytes) via {transport}")
-        except RuntimeError as exc:
+    sidecar = CACHE_ROOT / tag / CACHE_SIDECAR
+    if not force and cache_valid(tag):
+        print(f"  using integrity-validated cached upstream copy: {cache_dir}")
+    else:
+        if offline:
             raise SystemExit(
-                f"\nDownload failed: {exc}\n"
-                "All download transports failed. This is a network problem, not a patch problem.\n"
-                "If a local VPN/proxy is configured but not running, start it, or retry with:\n"
-                "    python refresh_qingping_patch.py --offline\n"
-                "if this version was downloaded before (the upstream files are cached).",
-            ) from exc
-        (cache_dir / name).write_text(data, encoding="utf-8", newline="\n")
+                f"offline mode: the cached copy for {tag} in {cache_dir} is "
+                "missing or failed integrity validation; run online once to "
+                "redownload it"
+            )
+        if cache_dir.exists() or sidecar.exists():
+            print(f"  cached copy for {tag} is incomplete or stale, redownloading")
+        if cache_dir.exists():
+            shutil.rmtree(cache_dir)
+        if sidecar.exists():
+            sidecar.unlink()
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        for name in UPSTREAM_FILES:
+            try:
+                data, transport = fetch_component_file(tag, name)
+                print(f"  fetched {name} ({len(data)} bytes) via {transport}")
+            except RuntimeError as exc:
+                raise SystemExit(
+                    f"\nDownload failed: {exc}\n"
+                    "All download transports failed. This is a network problem, not a patch problem.\n"
+                    "If a local VPN/proxy is configured but not running, start it, or retry with:\n"
+                    "    python refresh_qingping_patch.py --offline\n"
+                    "if this version was downloaded before (the upstream files are cached).",
+                ) from exc
+            (cache_dir / name).write_text(data, encoding="utf-8", newline="\n")
+        _write_cache_manifest(tag)
     if outdir.exists():
         shutil.rmtree(outdir)
-    shutil.copytree(cache_dir, outdir)
+    outdir.mkdir(parents=True)
+    for name in UPSTREAM_FILES:
+        shutil.copyfile(cache_dir / name, outdir / name)
     return tag
 
 
