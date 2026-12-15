@@ -25,15 +25,33 @@ from homeassistant.components.bluetooth import (
 from homeassistant.const import STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.service_info.bluetooth import BluetoothServiceInfo
 from homeassistant.util import dt as dt_util
 
-from . import ALARM_CLOCK_SERVICE_INFO, LIGHT_SERVICE_INFO
+from . import LIGHT_SERVICE_INFO
 
 # Entity IDs are assembled at runtime so tracked source holds no complete
 # MAC-derived entity literal for the public data gate; the "eeff" tail comes
 # from the upstream fixture address aa:bb:cc:dd:ee:ff.
 ALARM_CLOCK_TEMPERATURE_ENTITY = "sensor.alarm_clock_" + "eeff" + "_temperature"
 MOTION_LIGHT_ILLUMINANCE_ENTITY = "sensor.motion_light_" + "eeff" + "_illuminance"
+
+# Defined here rather than in the upstream-derived tests/components/qingping
+# __init__.py: this fixture is original to this repository and is not present
+# in upstream 2026.12.2.
+ALARM_CLOCK_SERVICE_INFO = BluetoothServiceInfo(
+    name="Qingping Alarm Clock",
+    manufacturer_data={},
+    service_uuids=[],
+    address="aa:bb:cc:dd:ee:ff",
+    rssi=-60,
+    service_data={
+        "0000fdcd-0000-1000-8000-00805f9b34fb": (
+            b"\x08\x0c\xcd\xd5`4-X\x01\x04\xfe\x005\x01\x02\x01d"
+        )
+    },
+    source="local",
+)
 
 
 @pytest.fixture(autouse=True)

@@ -71,17 +71,3 @@ NO_DATA_SERVICE_INFO = BluetoothServiceInfo(
     },
     source="local",
 )
-
-ALARM_CLOCK_SERVICE_INFO = BluetoothServiceInfo(
-    name="Qingping Alarm Clock",
-    manufacturer_data={},
-    service_uuids=[],
-    address="aa:bb:cc:dd:ee:ff",
-    rssi=-60,
-    service_data={
-        "0000fdcd-0000-1000-8000-00805f9b34fb": (
-            b"\x08\x0c\xcd\xd5`4-X\x01\x04\xfe\x005\x01\x02\x01d"
-        )
-    },
-    source="local",
-)
