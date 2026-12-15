@@ -54,9 +54,15 @@ def _documents_path() -> str:
 
 def test_scan_text_flags_personal_windows_path():
     text = (
-        "cache under " + _personal_path() + " removed\n"
-        + "profile at " + _public_owner_path() + " synced\n"
-        + "release notes at " + _documents_path() + " archived\n"
+        "cache under "
+        + _personal_path()
+        + " removed\n"
+        + "profile at "
+        + _public_owner_path()
+        + " synced\n"
+        + "release notes at "
+        + _documents_path()
+        + " archived\n"
     )
     findings = scan_text("session.log", text)
     assert [(finding.line, finding.category) for finding in findings] == [
@@ -96,7 +102,9 @@ def test_scan_text_allows_documentation_ranges_and_placeholders():
 
 def test_scan_paths_rejects_credential_and_generated_files(tmp_path):
     env_file = tmp_path / ".env.local"
-    env_file.write_text("API_TOKEN = '" + _credential_literal() + "'\n", encoding="utf-8")
+    env_file.write_text(
+        "API_TOKEN = '" + _credential_literal() + "'\n", encoding="utf-8"
+    )
     cache_dir = tmp_path / "__pycache__"
     cache_dir.mkdir()
     junk = cache_dir / "module.cpython-314.pyc"

@@ -26,6 +26,7 @@ License scope:
 
     custom_components/qingping/config_flow.py
     custom_components/qingping/device.py
+    tests/components/qingping/__init__.py
 
 - JSON files carry their license scope here in NOTICE because JSON
   permits no comments: custom_components/qingping/manifest.json,
@@ -38,6 +39,9 @@ License scope:
 - The following files are original to this project and are licensed
   under the MIT License (see LICENSE-MIT):
 
+    pyproject.toml
+    requirements-test.txt
     scripts/check_public_data.py
+    tests/components/qingping/test_sleepy_device.py
     tests/test_public_release.py
     tests/test_release_metadata.py
