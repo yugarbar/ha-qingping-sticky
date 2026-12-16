@@ -1,0 +1,112 @@
+# Quality gate and test suite for Qingping Sticky.
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Yugar
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14.3"
+
+      - name: Install test requirements
+        run: python -m pip install -r requirements-test.txt
+
+      - name: Validate tracked JSON files
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import subprocess
+
+          files = subprocess.run(
+              ["git", "ls-files", "*.json"],
+              check=True,
+              capture_output=True,
+              text=True,
+          ).stdout.split()
+          for path in files:
+              with open(path, encoding="utf-8") as handle:
+                  json.load(handle)
+          print(f"validated {len(files)} JSON files: {', '.join(files)}")
+          PY
+
+      - name: Byte-compile tracked Python files
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git ls-files '*.py')
+          python -m compileall -q "${files[@]}"
+          echo "compiled ${#files[@]} Python files"
+
+      - name: Run Ruff lint
+        run: ruff check .
+
+      - name: Check Ruff formatting
+        run: ruff format --check .
+
+      - name: Lint tracked Markdown
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25
+        with:
+          globs: "**/*.md"
+
+      - name: Scan for private data
+        run: python scripts/check_public_data.py
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14.3"
+
+      - name: Install test requirements
+        run: python -m pip install -r requirements-test.txt
+
+      - name: Run test suite
+        run: python -m pytest -q --ignore=tests/test_patcher_reproducibility.py
+
+  reproducibility:
+    name: Reproducibility
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14.3"
+
+      - name: Install test requirements
+        run: python -m pip install -r requirements-test.txt
+
+      - name: Run reproducibility test
+        run: python -m pytest -q tests/test_patcher_reproducibility.py

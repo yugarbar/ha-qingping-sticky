@@ -58,6 +58,8 @@ License scope:
     .github/ISSUE_TEMPLATE/config.yml
     .github/ISSUE_TEMPLATE/feature_request.yml
     .github/PULL_REQUEST_TEMPLATE.md
+    .github/workflows/ci.yml
+    .github/workflows/validate.yml
     .markdownlint-cli2.yaml
     CHANGELOG.md
     CONTRIBUTING.md
