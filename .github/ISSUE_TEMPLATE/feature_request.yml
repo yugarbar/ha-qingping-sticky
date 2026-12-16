@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an improvement for Qingping Sticky.
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Qingping Sticky tracks the core `qingping` integration at the documented
+        baseline. Features that belong in Home Assistant Core are better raised
+        upstream; see `docs/upstream-pr.md` for the current proposal.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What are you trying to achieve, and what is missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: I am using the latest version of this repository.
+        - label: The request does not include private data (access tokens, `.env` contents, private or LAN IP addresses, personal paths).

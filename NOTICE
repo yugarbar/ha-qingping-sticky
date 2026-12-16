@@ -48,3 +48,20 @@ License scope:
     tests/test_patcher_reproducibility.py
     tests/test_public_release.py
     tests/test_release_metadata.py
+
+- The following documentation and contributor materials are original
+  to this project and are licensed under the MIT License
+  (see LICENSE-MIT):
+
+    .github/CODEOWNERS
+    .github/ISSUE_TEMPLATE/bug_report.yml
+    .github/ISSUE_TEMPLATE/config.yml
+    .github/ISSUE_TEMPLATE/feature_request.yml
+    .github/PULL_REQUEST_TEMPLATE.md
+    .markdownlint-cli2.yaml
+    CHANGELOG.md
+    CONTRIBUTING.md
+    README.en.md
+    README.md
+    SECURITY.md
+    docs/upstream-pr.md

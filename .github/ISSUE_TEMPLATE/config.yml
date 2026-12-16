@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Home Assistant Bluetooth documentation
+    url: https://www.home-assistant.io/integrations/bluetooth/
+    about: General questions about Bluetooth adapters, discovery, and range are answered in the Home Assistant documentation.
+  - name: Home Assistant community forum
+    url: https://community.home-assistant.io/
+    about: General Home Assistant usage questions are best asked in the community forum.
+  - name: Security vulnerabilities
+    url: https://github.com/yugar/ha-qingping-sticky/security/advisories/new
+    about: Report security issues privately through GitHub security advisories.
