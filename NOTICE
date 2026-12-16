@@ -39,6 +39,8 @@ License scope:
 - The following files are original to this project and are licensed
   under the MIT License (see LICENSE-MIT):
 
+    .gitattributes
+    .gitignore
     patch_qingping_sleepy_device.py
     pyproject.toml
     refresh_qingping_patch.py

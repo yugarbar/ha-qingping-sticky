@@ -26,7 +26,10 @@ never change the declared baseline.
 Options:
     --version VER   build this HA tag (required unless --deploy detects it)
     --output PATH   target `qingping` component directory, not its parent
-                    (default: builds/<tag>/qingping beside this script)
+                    (default: builds/<tag>/qingping beside this script).
+                    Targets overlapping the checked-in component, the
+                    repository checkout, or any .git content are refused
+                    before removal
     --env PATH      .env file with HASS_URL / HASS_TOKEN
                     (default: .env beside this script; only read for --deploy)
     --deploy        deploy the built component to the running HA instance
@@ -440,6 +443,51 @@ def cache_valid(tag: str) -> bool:
     return True
 
 
+def ensure_safe_output_target(outdir: pathlib.Path) -> None:
+    """Refuse output targets whose removal would destroy repository content.
+
+    Called immediately before the destructive removal of an existing output
+    directory: an --output typo such as the checked-in public component, the
+    repository/script root, a path inside .git, or a directory holding a .git
+    checkout must be rejected before anything is deleted. Ordinary build
+    output under builds/ (the documented default location) and temporary
+    directories outside the repository stay accepted.
+    """
+    target = outdir.resolve()
+    repo = HERE.resolve()
+    payload = PUBLIC_COMPONENT.resolve()
+    builds = (repo / "builds").resolve()
+
+    def within(path: pathlib.Path, base: pathlib.Path) -> bool:
+        """True when path equals base or lies anywhere under it."""
+        return path == base or base in path.parents
+
+    def refuse(reason: str) -> None:
+        raise SystemExit(
+            f"refusing unsafe output target {outdir}: {reason}.\n"
+            "Pass a dedicated build directory such as builds/<tag>/qingping "
+            "or a temporary directory instead."
+        )
+
+    if target == payload:
+        refuse("it is the checked-in public component directory")
+    if target == repo:
+        refuse("it is the repository/script root")
+    if any(part.casefold() == ".git" for part in target.parts):
+        refuse("it lies inside a .git directory")
+    if within(target, payload) or within(payload, target):
+        refuse("it overlaps the checked-in public component")
+    if (within(target, repo) or within(repo, target)) and not within(target, builds):
+        refuse("it overlaps the repository checkout and is not under builds/")
+    if target.is_dir():
+        try:
+            has_git_marker = any(target.rglob(".git"))
+        except OSError:
+            refuse("it cannot be inspected for nested .git checkouts")
+        if has_git_marker:
+            refuse("it contains a .git entry (a nested repository checkout)")
+
+
 def _compile_check(outdir: pathlib.Path) -> None:
     """Fail early if any Python file is syntactically broken."""
     for path in sorted(outdir.glob("*.py")):
@@ -492,6 +540,7 @@ def download_component(
                 ) from exc
             (cache_dir / name).write_text(data, encoding="utf-8", newline="\n")
         _write_cache_manifest(tag)
+    ensure_safe_output_target(outdir)
     if outdir.exists():
         shutil.rmtree(outdir)
     outdir.mkdir(parents=True)
