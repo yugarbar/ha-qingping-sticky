@@ -6,29 +6,29 @@
 
 Qingping Sticky is a repackaging of the official `qingping` integration from Home Assistant Core as a custom integration. It is built from the Core baseline 2026.12.2 and distributed through HACS as a custom repository. The integration version is 1.0.0.
 
-It talks to Qingping Bluetooth devices (including Lee Guitars branded clocks) through passive BLE advertisements; no active connection to the device is required.
+It talks to Qingping Bluetooth devices (including Lee Guitars branded clocks) through passively received BLE data packets; no active connection to the device is required.
 
 ## Implemented sleepy-device behavior
 
-The Qingping CGD1 alarm clock and CGC1 desk clock do not send BLE advertisements at a regular interval. As soon as the pause exceeds the stale-advertisement timeout, the Home Assistant Bluetooth manager marks the device unavailable and all of its entities show `unavailable`, even though the last measurement is still valid.
+The Qingping CGD1 alarm clock and CGC1 desk clock transmit BLE data packets at irregular intervals. As soon as the pause exceeds the stale-data-packet timeout, the Home Assistant Bluetooth manager marks the device unavailable and all of its entities show `unavailable`, even though the last measurement is still valid.
 
 Qingping Sticky ports the sleepy-device mechanism that `xiaomi_ble` already uses to the `qingping` integration:
 
-- the device model is detected from the parsed BLE advertisement and persisted in the config entry;
-- sensors of CGD1 and CGC1 keep their last known value while no new advertisements arrive, instead of going `unavailable`;
-- once an advertisement arrives, values update as usual.
+- the device model is detected from the parsed BLE data packet and persisted in the config entry;
+- sensors of CGD1 and CGC1 keep their last known value while no new data packets arrive, instead of going `unavailable`;
+- once a data packet arrives, values update as usual.
 
 ## Supported and unsupported behavior
 
 Supported:
 
-- CGD1 and CGC1: entities keep their last known value during advertisement pauses (measurement sensors and signal strength).
-- Other Qingping devices that advertise regularly: their behavior is unchanged — when the device leaves range they still become unavailable. This is deliberate and mirrors Core behavior: stale data is not shown.
+- CGD1 and CGC1: entities keep their last known value during data-packet pauses (measurement sensors and signal strength).
+- Other Qingping devices that transmit data packets regularly: their behavior is unchanged — when the device leaves range they still become unavailable. This is deliberate and mirrors Core behavior: stale data is not shown.
 
 Not supported:
 
 - installation from the default HACS catalog — see the installation section;
-- active connections to devices: the integration works exclusively with passive BLE advertisements;
+- active connections to devices: the integration works exclusively with passively received BLE data packets;
 - Home Assistant versions other than the tested 2026.12.2 baseline are not guaranteed to work — see the warnings below.
 
 ## Important limitations before installing
@@ -43,7 +43,7 @@ The repository is not part of the default HACS catalog — it is installed as a 
 2. Open HACS and select the three-dot menu → "Custom repositories".
 3. Paste `https://github.com/yugarbar/ha-qingping-sticky`, pick the "Integration" category, and add the repository.
 4. Install "Qingping Sticky" and restart Home Assistant.
-5. Add the device: Settings → Devices & services → "Add integration" → "Qingping Sticky". The device must be within range of the Bluetooth adapter; CGD1 and CGC1 advertise infrequently, so discovery may take a while.
+5. Add the device: Settings → Devices & services → "Add integration" → "Qingping Sticky". The device must be within range of the Bluetooth adapter; CGD1 and CGC1 transmit data packets infrequently, so discovery may take a while.
 
 ## Manual installation
 
@@ -75,8 +75,8 @@ The official Home Assistant behavior tests (`pytest-homeassistant`) require Linu
 ## Troubleshooting
 
 - "The integration does not appear in HACS" — make sure `yugarbar/ha-qingping-sticky` was added as a custom repository with the "Integration" category.
-- "The device is not discovered" — check that the Bluetooth adapter works and the device is powered on and in range. CGD1 and CGC1 advertise infrequently — give discovery a couple of minutes.
-- "CGD1/CGC1 sensors still show unavailable" — make sure Home Assistant was restarted after installation and that version 1.0.0 is installed; the sleepy flag is persisted after the first received advertisement.
+- "The device is not discovered" — check that the Bluetooth adapter works and the device is powered on and in range. CGD1 and CGC1 transmit data packets infrequently — give discovery a couple of minutes.
+- "CGD1/CGC1 sensors still show unavailable" — make sure Home Assistant was restarted after installation and that version 1.0.0 is installed; the sleepy flag is persisted after the first received data packet.
 - "The integration behaves differently after a Home Assistant upgrade" — see "Home Assistant upgrade compatibility".
 - "How do I return to the core integration" — delete the `custom_components/qingping` directory and restart Home Assistant: the core version becomes active again and its automatic updates resume.
 
