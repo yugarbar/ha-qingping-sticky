@@ -63,6 +63,8 @@ The repository is not part of the default HACS catalog — it is installed as a 
 
 The commands use the stack pinned in `requirements-test.txt` (`pytest-homeassistant[bluetooth]==2026.12.2`, `qingping-ble==1.3.0`, `ruff==0.14.10`).
 
+At runtime the integration requires `qingping-ble>=1.3.0` — the Home Assistant-compatible minimum, since Home Assistant Core already depends on the package — while the test stack above stays pinned to exactly 1.3.0 for reproducibility.
+
 ```bash
 python -m pip install -r requirements-test.txt
 python -m pytest tests/components/qingping/test_sleepy_device.py -q

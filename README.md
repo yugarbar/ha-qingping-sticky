@@ -63,6 +63,8 @@ Qingping Sticky переносит в интеграцию `qingping` механ
 
 Команды используют зафиксированный стек из `requirements-test.txt` (`pytest-homeassistant[bluetooth]==2026.12.2`, `qingping-ble==1.3.0`, `ruff==0.14.10`).
 
+Во время выполнения интеграция требует `qingping-ble>=1.3.0` — минимум, совместимый с Home Assistant, поскольку Home Assistant Core уже зависит от этого пакета; тестовый стек выше, напротив, зафиксирован на точной версии 1.3.0 для воспроизводимости.
+
 ```bash
 python -m pip install -r requirements-test.txt
 python -m pytest tests/components/qingping/test_sleepy_device.py -q

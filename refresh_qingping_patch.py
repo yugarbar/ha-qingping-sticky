@@ -127,6 +127,7 @@ PUBLIC_MANIFEST = {
     "codeowners": ["@yuriy78"],
     "documentation": "https://github.com/yugarbar/ha-qingping-sticky#readme",
     "issue_tracker": "https://github.com/yugarbar/ha-qingping-sticky/issues",
+    "requirements": ["qingping-ble>=1.3.0"],
     "version": "1.0.0",
 }
 MIRRORS = (

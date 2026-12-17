@@ -103,7 +103,7 @@ def test_manifest_contains_public_release_metadata():
     assert manifest["iot_class"] == "local_push"
     assert manifest["connectivity"] == ["bluetooth"]
     assert manifest["dependencies"] == ["bluetooth_adapters"]
-    assert manifest["requirements"] == ["qingping-ble==1.3.0"]
+    assert manifest["requirements"] == ["qingping-ble>=1.3.0"]
     assert manifest["bluetooth"] == [
         {"connectable": False, "local_name": "Qingping*"},
         {"connectable": False, "local_name": "Lee Guitars*"},
@@ -117,6 +117,13 @@ def test_manifest_contains_public_release_metadata():
         "sensors.air_quality",
     ]
     assert list(manifest) == MANIFEST_KEYS
+
+
+def test_requirements_test_file_keeps_qingping_ble_pinned():
+    lines = (
+        (REPO_ROOT / "requirements-test.txt").read_text(encoding="utf-8").splitlines()
+    )
+    assert "qingping-ble==1.3.0" in lines
 
 
 def test_manifest_does_not_claim_upstream_quality_scale():
