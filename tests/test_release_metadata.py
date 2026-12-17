@@ -88,7 +88,7 @@ def test_manifest_contains_public_release_metadata():
     manifest = _read_json(COMPONENT / "manifest.json")
     assert manifest["domain"] == "qingping"
     assert manifest["name"] == "Qingping Sticky"
-    assert manifest["codeowners"] == ["@yuriy78"]
+    assert manifest["codeowners"] == ["@yugarbar"]
     assert (
         manifest["documentation"]
         == "https://github.com/yugarbar/ha-qingping-sticky#readme"

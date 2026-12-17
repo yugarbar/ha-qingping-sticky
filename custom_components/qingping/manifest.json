@@ -20,7 +20,7 @@
     "sensors.air_quality"
   ],
   "codeowners": [
-    "@yuriy78"
+    "@yugarbar"
   ],
   "config_flow": true,
   "connectivity": [

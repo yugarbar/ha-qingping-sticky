@@ -124,7 +124,7 @@ MANIFEST_KEYS = (
 )
 PUBLIC_MANIFEST = {
     "name": "Qingping Sticky",
-    "codeowners": ["@yuriy78"],
+    "codeowners": ["@yugarbar"],
     "documentation": "https://github.com/yugarbar/ha-qingping-sticky#readme",
     "issue_tracker": "https://github.com/yugarbar/ha-qingping-sticky/issues",
     "requirements": ["qingping-ble>=1.3.0"],

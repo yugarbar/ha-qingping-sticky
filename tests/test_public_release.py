@@ -44,7 +44,7 @@ def test_scan_text_flags_private_network_address():
 
 def _public_owner_path() -> str:
     """Assembled at runtime so tracked source holds no complete user path."""
-    return "C:" + "\\Users\\" + "yuriy78" + "\\AppData\\roaming.txt"
+    return "C:" + "\\Users\\" + "fixture" + "user" + "\\AppData\\roaming.txt"
 
 
 def _documents_path() -> str:
