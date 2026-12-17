@@ -1,9 +1,11 @@
 """Release metadata, licensing, and runtime translation tests for Qingping Sticky."""
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Yugar
+# Copyright (c) 2026 Yuriy78
 
 import ast
 import json
+import re
+import subprocess
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -47,7 +49,7 @@ BEHAVIOR_MODIFIED_FILES = (
 APACHE_SPDX = "# SPDX-License-Identifier: Apache-2.0"
 MODIFIED_MARKER = "# Modified for Qingping Sticky; see NOTICE."
 MIT_SPDX = "# SPDX-License-Identifier: MIT"
-COPYRIGHT_MARKER = "# Copyright (c) 2026 Yugar"
+COPYRIGHT_MARKER = "# Copyright (c) 2026 Yuriy78"
 
 
 def _read_json(path: Path):
@@ -76,14 +78,14 @@ def test_manifest_contains_public_release_metadata():
     manifest = _read_json(COMPONENT / "manifest.json")
     assert manifest["domain"] == "qingping"
     assert manifest["name"] == "Qingping Sticky"
-    assert manifest["codeowners"] == ["@yugar"]
+    assert manifest["codeowners"] == ["@yuriy78"]
     assert (
         manifest["documentation"]
-        == "https://github.com/yugar/ha-qingping-sticky#readme"
+        == "https://github.com/yugarbar/ha-qingping-sticky#readme"
     )
     assert (
         manifest["issue_tracker"]
-        == "https://github.com/yugar/ha-qingping-sticky/issues"
+        == "https://github.com/yugarbar/ha-qingping-sticky/issues"
     )
     assert manifest["version"] == "1.0.0"
     assert manifest["config_flow"] is True
@@ -160,7 +162,7 @@ def test_license_files_exist():
     assert "http://www.apache.org/licenses/" in license_text
     assert "MIT License" in license_mit_text
     assert "Permission is hereby granted, free of charge" in license_mit_text
-    assert "Copyright (c) 2026 Yugar" in license_mit_text
+    assert "Copyright (c) 2026 Yuriy78" in license_mit_text
 
 
 def test_notice_records_upstream_and_file_scope():
@@ -168,7 +170,8 @@ def test_notice_records_upstream_and_file_scope():
     assert notice_path.is_file()
     notice = notice_path.read_text(encoding="utf-8")
     assert "Qingping Sticky" in notice
-    assert "Copyright 2026 Yugar" in notice
+    assert "Copyright 2026 Yuriy78" in notice
+    assert "https://github.com/yugarbar/ha-qingping-sticky" in notice
     assert "https://github.com/home-assistant/core" in notice
     assert "2026.12.2" in notice
     assert "Home Assistant Authors" in notice
@@ -201,3 +204,31 @@ def test_python_source_headers_record_license_scope():
     header = _header_after_docstring(Path(__file__))
     assert header[0] == MIT_SPDX
     assert header[1] == COPYRIGHT_MARKER
+
+
+def _tracked_files() -> list[Path]:
+    listing = subprocess.run(
+        ["git", "ls-files", "-z"],
+        cwd=REPO_ROOT,
+        check=True,
+        capture_output=True,
+    )
+    names = (name.decode("utf-8") for name in listing.stdout.split(b"\x00") if name)
+    return [REPO_ROOT / name for name in names]
+
+
+def test_no_stale_standalone_identity_in_tracked_files():
+    stale_lower = "yug" + "ar"
+    stale_title = "Yug" + "ar"
+    stale_pattern = re.compile(r"\b(?:" + stale_lower + "|" + stale_title + r")\b")
+    repository_owner = "yug" + "arbar"
+    assert not stale_pattern.search(repository_owner)
+    assert stale_pattern.search(stale_lower)
+    assert stale_pattern.search(stale_title)
+    for path in _tracked_files():
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue  # not a UTF-8 text file
+        matches = sorted(set(stale_pattern.findall(text)))
+        assert not matches, f"{path.relative_to(REPO_ROOT)}: {matches}"

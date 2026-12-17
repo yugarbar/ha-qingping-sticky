@@ -42,7 +42,7 @@ Options:
                     unless --deploy is given, so these have no effect
 """
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Yugar
+# Copyright (c) 2026 Yuriy78
 
 from __future__ import annotations
 
@@ -119,9 +119,9 @@ MANIFEST_KEYS = (
 )
 PUBLIC_MANIFEST = {
     "name": "Qingping Sticky",
-    "codeowners": ["@yugar"],
-    "documentation": "https://github.com/yugar/ha-qingping-sticky#readme",
-    "issue_tracker": "https://github.com/yugar/ha-qingping-sticky/issues",
+    "codeowners": ["@yuriy78"],
+    "documentation": "https://github.com/yugarbar/ha-qingping-sticky#readme",
+    "issue_tracker": "https://github.com/yugarbar/ha-qingping-sticky/issues",
     "version": "1.0.0",
 }
 MIRRORS = (

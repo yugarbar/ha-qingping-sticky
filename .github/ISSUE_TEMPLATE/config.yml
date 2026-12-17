@@ -7,5 +7,5 @@ contact_links:
     url: https://community.home-assistant.io/
     about: General Home Assistant usage questions are best asked in the community forum.
   - name: Security vulnerabilities
-    url: https://github.com/yugar/ha-qingping-sticky/security/advisories/new
+    url: https://github.com/yugarbar/ha-qingping-sticky/security/advisories/new
     about: Report security issues privately through GitHub security advisories.

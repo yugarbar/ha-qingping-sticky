@@ -1,6 +1,6 @@
 """Tests for the public release privacy gate scanner."""
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Yugar
+# Copyright (c) 2026 Yuriy78
 
 import sys
 from pathlib import Path
@@ -44,7 +44,7 @@ def test_scan_text_flags_private_network_address():
 
 def _public_owner_path() -> str:
     """Assembled at runtime so tracked source holds no complete user path."""
-    return "C:" + "\\Users\\" + "yugar" + "\\AppData\\roaming.txt"
+    return "C:" + "\\Users\\" + "yuriy78" + "\\AppData\\roaming.txt"
 
 
 def _documents_path() -> str:

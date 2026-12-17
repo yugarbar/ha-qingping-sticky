@@ -6,7 +6,7 @@ values are never printed, so running the gate cannot disclose what it is
 meant to keep private.
 """
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Yugar
+# Copyright (c) 2026 Yuriy78
 
 import ipaddress
 import os

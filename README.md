@@ -41,7 +41,7 @@ Qingping Sticky переносит в интеграцию `qingping` механ
 
 1. Установите [HACS](https://www.hacs.xyz/), если он ещё не установлен.
 2. Откройте HACS и выберите меню с тремя точками → «Custom repositories».
-3. Вставьте адрес `https://github.com/yugar/ha-qingping-sticky`, выберите категорию «Integration» и добавьте репозиторий.
+3. Вставьте адрес `https://github.com/yugarbar/ha-qingping-sticky`, выберите категорию «Integration» и добавьте репозиторий.
 4. Установите «Qingping Sticky» и перезапустите Home Assistant.
 5. Добавьте устройство: Настройки → Устройства и службы → «Добавить интеграцию» → «Qingping Sticky». Устройство должно находиться в зоне приёма Bluetooth-адаптера; CGD1 и CGC1 объявляются нерегулярно, поэтому обнаружение может занять время.
 
@@ -74,7 +74,7 @@ python scripts/check_public_data.py
 
 ## Устранение неполадок
 
-- «Интеграция не появляется в HACS» — проверьте, что репозиторий `yugar/ha-qingping-sticky` добавлен как custom repository с категорией «Integration».
+- «Интеграция не появляется в HACS» — проверьте, что репозиторий `yugarbar/ha-qingping-sticky` добавлен как custom repository с категорией «Integration».
 - «Устройство не обнаруживается» — убедитесь, что Bluetooth-адаптер работает, устройство включено и находится в зоне приёма. CGD1 и CGC1 передают объявления нерегулярно — подождите пару минут на шаге обнаружения.
 - «Датчики CGD1/CGC1 всё равно показывают unavailable» — убедитесь, что после установки был выполнен перезапуск Home Assistant и что установлена версия 1.0.0; флаг «сонного устройства» сохраняется после первого принятого объявления.
 - «После обновления Home Assistant интеграция ведёт себя иначе» — см. раздел «Совместимость при обновлении Home Assistant».
@@ -89,5 +89,5 @@ python scripts/check_public_data.py
 ## Участие в проекте и безопасность
 
 - Как внести вклад — `CONTRIBUTING.md`.
-- О проблемах безопасности сообщайте приватно через [GitHub security advisories](https://github.com/yugar/ha-qingping-sticky/security/advisories/new) — инструкция в `SECURITY.md`. Не публикуйте токены доступа, приватные IP-адреса или персональные пути в открытых issues.
+- О проблемах безопасности сообщайте приватно через [GitHub security advisories](https://github.com/yugarbar/ha-qingping-sticky/security/advisories/new) — инструкция в `SECURITY.md`. Не публикуйте токены доступа, приватные IP-адреса или персональные пути в открытых issues.
 - Сообщения об ошибках и пожелания — через шаблоны GitHub issues.

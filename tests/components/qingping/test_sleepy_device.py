@@ -1,6 +1,6 @@
 """Test the sleepy device behaviour of the Qingping integration."""
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Yugar
+# Copyright (c) 2026 Yuriy78
 
 from collections.abc import Generator
 from datetime import timedelta

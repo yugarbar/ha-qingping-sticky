@@ -1,6 +1,6 @@
 # Qingping Sticky test tooling configuration.
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Yugar
+# Copyright (c) 2026 Yuriy78
 
 [tool.ruff]
 target-version = "py314"

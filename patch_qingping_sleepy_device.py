@@ -30,7 +30,7 @@ Usage:
     python patch_qingping_sleepy_device.py <path-to-qingping-package-dir>
 """
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Yugar
+# Copyright (c) 2026 Yuriy78
 
 from __future__ import annotations
 

@@ -41,7 +41,7 @@ The repository is not part of the default HACS catalog — it is installed as a 
 
 1. Install [HACS](https://www.hacs.xyz/) if you have not already.
 2. Open HACS and select the three-dot menu → "Custom repositories".
-3. Paste `https://github.com/yugar/ha-qingping-sticky`, pick the "Integration" category, and add the repository.
+3. Paste `https://github.com/yugarbar/ha-qingping-sticky`, pick the "Integration" category, and add the repository.
 4. Install "Qingping Sticky" and restart Home Assistant.
 5. Add the device: Settings → Devices & services → "Add integration" → "Qingping Sticky". The device must be within range of the Bluetooth adapter; CGD1 and CGC1 advertise infrequently, so discovery may take a while.
 
@@ -74,7 +74,7 @@ The official Home Assistant behavior tests (`pytest-homeassistant`) require Linu
 
 ## Troubleshooting
 
-- "The integration does not appear in HACS" — make sure `yugar/ha-qingping-sticky` was added as a custom repository with the "Integration" category.
+- "The integration does not appear in HACS" — make sure `yugarbar/ha-qingping-sticky` was added as a custom repository with the "Integration" category.
 - "The device is not discovered" — check that the Bluetooth adapter works and the device is powered on and in range. CGD1 and CGC1 advertise infrequently — give discovery a couple of minutes.
 - "CGD1/CGC1 sensors still show unavailable" — make sure Home Assistant was restarted after installation and that version 1.0.0 is installed; the sleepy flag is persisted after the first received advertisement.
 - "The integration behaves differently after a Home Assistant upgrade" — see "Home Assistant upgrade compatibility".
@@ -89,5 +89,5 @@ The official Home Assistant behavior tests (`pytest-homeassistant`) require Linu
 ## Contributing and security
 
 - To contribute, see `CONTRIBUTING.md`.
-- Report security issues privately via [GitHub security advisories](https://github.com/yugar/ha-qingping-sticky/security/advisories/new) — see `SECURITY.md` for instructions. Do not post access tokens, private IP addresses, or personal paths in public issues.
+- Report security issues privately via [GitHub security advisories](https://github.com/yugarbar/ha-qingping-sticky/security/advisories/new) — see `SECURITY.md` for instructions. Do not post access tokens, private IP addresses, or personal paths in public issues.
 - Bug reports and feature requests go through the GitHub issue templates.

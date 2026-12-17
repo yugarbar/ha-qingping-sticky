@@ -6,7 +6,7 @@
 
 ## Reporting a vulnerability
 
-Report security problems privately through GitHub security advisories: [report a security advisory](https://github.com/yugar/ha-qingping-sticky/security/advisories/new).
+Report security problems privately through GitHub security advisories: [report a security advisory](https://github.com/yugarbar/ha-qingping-sticky/security/advisories/new).
 
 Do not open a public issue for security problems, and do not post exploit details publicly before a fix is available.
 
