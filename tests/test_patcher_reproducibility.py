@@ -60,6 +60,10 @@ def test_upstream_build_is_reproducible_and_idempotent(tmp_path, monkeypatch):
         )
         for name in sorted(expected):
             assert built[name] == expected[name], f"{label}: byte mismatch: {name}"
+        for name in ("brand/icon.png", "brand/icon@2x.png"):
+            assert built[name] == (PUBLIC_COMPONENT / name).read_bytes(), (
+                f"{label}: brand asset mismatch: {name}"
+            )
 
     outdir = tmp_path / "qingping"
     build = _refresh_build(outdir, "--force-download")

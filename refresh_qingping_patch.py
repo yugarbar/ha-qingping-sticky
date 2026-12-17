@@ -2,7 +2,8 @@ r"""Rebuild the patched `qingping` integration from a pinned Home Assistant tag.
 
 By default this script is build-only: it downloads the upstream `qingping`
 component for the requested tag, applies the sleepy-device patch, materializes
-the public release metadata (manifest, license headers, translations), and
+the public release metadata (manifest, license headers, translations, brand
+icons), and
 writes the result to the target directory without touching any running
 instance:
 
@@ -84,6 +85,10 @@ UPSTREAM_FILES = (
     "strings.json",
 )
 PUBLIC_FILES = UPSTREAM_FILES + ("coordinator.py", "translations/en.json")
+# The committed brand directory with the official HACS icon payload; copied
+# verbatim into every build so the icon is never regenerated or resized.
+PUBLIC_BRAND_DIR = PUBLIC_COMPONENT / "brand"
+BRAND_FILES = ("brand/icon.png", "brand/icon@2x.png")
 # Python files that receive the Apache license header, and the subset whose
 # behavior was modified for Qingping Sticky (they also carry the change notice).
 HEADER_FILES = (
@@ -606,6 +611,9 @@ def materialize_public_component(outdir: pathlib.Path) -> None:
         PUBLIC_COMPONENT / "translations" / "en.json",
         translations / "en.json",
     )
+    (outdir / "brand").mkdir(exist_ok=True)
+    for name in BRAND_FILES:
+        shutil.copyfile(PUBLIC_COMPONENT / name, outdir / name)
 
 
 def build_component(

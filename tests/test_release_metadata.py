@@ -56,6 +56,16 @@ def _read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _png_dimensions(path: Path) -> tuple[int, int]:
+    data = path.read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", f"{path.name} is not a PNG"
+    assert data[12:16] == b"IHDR", f"{path.name} has no IHDR chunk"
+    return (
+        int.from_bytes(data[16:20], "big"),
+        int.from_bytes(data[20:24], "big"),
+    )
+
+
 def _header_after_docstring(path: Path) -> list[str]:
     source = path.read_text(encoding="utf-8")
     tree = ast.parse(source)
@@ -112,6 +122,26 @@ def test_manifest_contains_public_release_metadata():
 def test_manifest_does_not_claim_upstream_quality_scale():
     manifest = _read_json(COMPONENT / "manifest.json")
     assert "quality_scale" not in manifest
+
+
+def test_brand_assets_follow_official_hacs_layout():
+    logo = REPO_ROOT / "qingping-logo.png"
+    icon = COMPONENT / "brand" / "icon.png"
+    icon_2x = COMPONENT / "brand" / "icon@2x.png"
+    assert logo.is_file()
+    assert icon.is_file()
+    assert icon_2x.is_file()
+    assert _png_dimensions(logo) == (512, 512)
+    assert _png_dimensions(icon_2x) == (512, 512)
+    assert icon_2x.read_bytes() == logo.read_bytes()
+    assert _png_dimensions(icon) == (256, 256)
+
+
+def test_readmes_render_the_source_logo():
+    markdown = "![Qingping Sticky](qingping-logo.png)"
+    for name in ("README.md", "README.en.md"):
+        text = (REPO_ROOT / name).read_text(encoding="utf-8")
+        assert markdown in text
 
 
 def test_runtime_translation_contains_literal_english():

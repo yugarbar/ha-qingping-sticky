@@ -2,6 +2,8 @@
 
 [Русский](README.md) | [English](README.en.md)
 
+![Qingping Sticky](qingping-logo.png)
+
 ## Purpose
 
 Qingping Sticky is a repackaging of the official `qingping` integration from Home Assistant Core as a custom integration. It is built from the Core baseline 2026.12.2 and distributed through HACS as a custom repository. The integration version is 1.0.0.

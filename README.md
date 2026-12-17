@@ -2,6 +2,8 @@
 
 [Русский](README.md) | [English](README.en.md)
 
+![Qingping Sticky](qingping-logo.png)
+
 ## Назначение
 
 Qingping Sticky — это переиздание официальной интеграции `qingping` из Home Assistant Core в виде custom-интеграции. Проект собран с базовой версией Core 2026.12.2 и распространяется через HACS как custom repository. Версия интеграции — 1.0.0.
