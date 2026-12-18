@@ -178,9 +178,9 @@ async def test_sleepy_device_keeps_signal_strength(hass: HomeAssistant) -> None:
     # registered once the device has been seen advertising.
     registry = er.async_get(hass)
     signal_entry = next(
-        entry
-        for entry in registry.get_entries_for_config_entry_id(entry.entry_id)
-        if "signal_strength" in (entry.unique_id or "")
+        reg_entry
+        for reg_entry in er.async_entries_for_config_entry(registry, entry.entry_id)
+        if "signal_strength" in (reg_entry.unique_id or "")
     )
     signal_strength = signal_entry.entity_id
     registry.async_update_entity(signal_strength, disabled_by=None)
