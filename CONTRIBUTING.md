@@ -7,7 +7,7 @@ Thanks for your interest in improving Qingping Sticky. This document describes t
 - This repository ships a custom override of the core `qingping` integration. Keep behavior aligned with the documented Core baseline (2026.12.2) and document any deviation in the README files.
 - Changes that belong in Home Assistant Core itself should be proposed upstream; see `docs/upstream-pr.md` for the current proposal and its validation status.
 - Behavior changes must include tests. Sleepy-device behavior lives in `tests/components/qingping/test_sleepy_device.py`; release metadata, reproducibility, and privacy-gate behavior live in `tests/`.
-- Keep `README.md` (Russian) and `README.en.md` (English) synchronized: the same sections, facts, and warnings must be present in both.
+- Keep `README.md` (English) and `README.ru.md` (Russian) synchronized: the same sections, facts, and warnings must be present in both.
 - Update `NOTICE` when files are added or removed so the per-file license scope stays accurate. Upstream-derived component files are Apache-2.0; original project files are MIT.
 - Do not commit private data: access tokens, `.env` files, private or LAN IP addresses, personal paths, entity IDs from a real instance, or generated artifacts. `scripts/check_public_data.py` gates this.
 

@@ -8,7 +8,7 @@
 
 - [ ] The change stays within the public integration and documentation scope of this repository.
 - [ ] `NOTICE` reflects the current per-file license scope (update it when files are added or removed).
-- [ ] `README.md` and `README.en.md` stay synchronized for user-facing facts.
+- [ ] `README.md` and `README.ru.md` stay synchronized for user-facing facts.
 
 ## Tests
 

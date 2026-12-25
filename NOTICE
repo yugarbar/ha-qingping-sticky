@@ -65,7 +65,7 @@ License scope:
     .markdownlint-cli2.yaml
     CHANGELOG.md
     CONTRIBUTING.md
-    README.en.md
     README.md
+    README.ru.md
     SECURITY.md
     docs/upstream-pr.md
