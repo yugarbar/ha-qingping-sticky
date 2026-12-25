@@ -1,69 +1,69 @@
 # Qingping Sticky
 
-[Русский](README.md) | [English](README.en.md)
+[English](README.md) | [Русский](README.ru.md)
 
 ![Qingping Sticky](qingping-logo.png)
 
-## Назначение
+## Purpose
 
-Qingping Sticky — это переиздание официальной интеграции `qingping` из Home Assistant Core в виде custom-интеграции. Проект собран с базовой версией Core 2026.12.2 и распространяется через HACS как custom repository. Версия интеграции — 1.0.0.
+Qingping Sticky is a repackaging of the official `qingping` integration from Home Assistant Core as a custom integration. It is built from the Core baseline 2026.12.2 and distributed through HACS as a custom repository. The integration version is 1.0.0.
 
-Интеграция работает с Bluetooth-датчиками Qingping (включая часы под брендом Lee Guitars) по пассивно принимаемым пакетам BLE-данных: активное подключение к устройству не требуется.
+It talks to Qingping Bluetooth devices (including Lee Guitars branded clocks) through passively received BLE data packets; no active connection to the device is required.
 
-## Как работает режим «сонного устройства»
+## Implemented sleepy-device behavior
 
-Будильник Qingping CGD1 и настольные часы CGC1 передают пакеты BLE-данных нерегулярно. Как только пауза превышает предельное время без новых пакетов данных, Bluetooth-менеджер Home Assistant помечает устройство недоступным, и все его сущности показывают `unavailable`, хотя последнее измерение всё ещё актуально.
+The Qingping CGD1 alarm clock and CGC1 desk clock transmit BLE data packets at irregular intervals. As soon as the pause exceeds the stale-data-packet timeout, the Home Assistant Bluetooth manager marks the device unavailable and all of its entities show `unavailable`, even though the last measurement is still valid.
 
-Qingping Sticky переносит в интеграцию `qingping` механизм «сонного устройства», который уже используется в `xiaomi_ble`:
+Qingping Sticky ports the sleepy-device mechanism that `xiaomi_ble` already uses to the `qingping` integration:
 
-- модель устройства определяется из разобранного пакета BLE-данных и сохраняется в config entry;
-- датчики CGD1 и CGC1 сохраняют последнее известное значение, пока новые пакеты данных не приходят, вместо перехода в `unavailable`;
-- как только пакет данных приходит, значения обновляются как обычно.
+- the device model is detected from the parsed BLE data packet and persisted in the config entry;
+- sensors of CGD1 and CGC1 keep their last known value while no new data packets arrive, instead of going `unavailable`;
+- once a data packet arrives, values update as usual.
 
-## Поддерживаемое и неподдерживаемое поведение
+## Supported and unsupported behavior
 
-Поддерживается:
+Supported:
 
-- CGD1 и CGC1: сущности сохраняют последнее известное значение при паузах в передаче пакетов данных (датчики измерений и уровень сигнала).
-- Остальные устройства Qingping, которые регулярно передают пакеты данных: их поведение не меняется — при выходе устройства из зоны приёма они по-прежнему становятся недоступными. Это осознанное решение, повторяющее поведение Core: устаревшие данные не показываются.
+- CGD1 and CGC1: entities keep their last known value during data-packet pauses (measurement sensors and signal strength).
+- Other Qingping devices that transmit data packets regularly: their behavior is unchanged — when the device leaves range they still become unavailable. This is deliberate and mirrors Core behavior: stale data is not shown.
 
-Не поддерживается:
+Not supported:
 
-- установка из стандартного каталога HACS — см. раздел установки;
-- активное подключение к устройствам: интеграция работает только по пассивно принимаемым пакетам BLE-данных;
-- совместимость с версиями Home Assistant, кроме протестированной базовой 2026.12.2, не гарантируется — см. предупреждения ниже.
+- installation from the default HACS catalog — see the installation section;
+- active connections to devices: the integration works exclusively with passively received BLE data packets;
+- Home Assistant versions other than the tested 2026.12.2 baseline are not guaranteed to work — see the warnings below.
 
-## Важные ограничения перед установкой
+## Important limitations before installing
 
-> **Важно.** Qingping Sticky замещает core-интеграцию `qingping`: копия в `custom_components` имеет приоритет над версией, входящей в состав Home Assistant. После установки автоматические обновления Core-интеграции `qingping` прекратятся — вместе с обновлениями Home Assistant вы больше не будете получать исправления и новые возможности этой интеграции, пока custom-копия не будет обновлена вручную. Подробнее — в разделе «Совместимость при обновлении Home Assistant».
+> **Important.** Qingping Sticky overrides the core `qingping` integration: the copy in `custom_components` takes precedence over the version bundled with Home Assistant. After installation, automatic Core updates for the `qingping` integration stop — Home Assistant updates will no longer bring fixes and new features for this integration until the custom copy is updated manually. See "Home Assistant upgrade compatibility" for details.
 
-## Установка через HACS (только custom repository)
+## HACS installation (custom repository only)
 
-Репозиторий не входит в стандартный каталог HACS — установка возможна только как custom repository.
+The repository is not part of the default HACS catalog — it is installed as a custom repository only.
 
-1. Установите [HACS](https://www.hacs.xyz/), если он ещё не установлен.
-2. Откройте HACS и выберите меню с тремя точками → «Custom repositories».
-3. Вставьте адрес `https://github.com/yugarbar/ha-qingping-sticky`, выберите категорию «Integration» и добавьте репозиторий.
-4. Установите «Qingping Sticky» и перезапустите Home Assistant.
-5. Добавьте устройство: Настройки → Устройства и службы → «Добавить интеграцию» → «Qingping Sticky». Устройство должно находиться в зоне приёма Bluetooth-адаптера; CGD1 и CGC1 нерегулярно передают пакеты данных, поэтому обнаружение может занять время.
+1. Install [HACS](https://www.hacs.xyz/) if you have not already.
+2. Open HACS and select the three-dot menu → "Custom repositories".
+3. Paste `https://github.com/yugarbar/ha-qingping-sticky`, pick the "Integration" category, and add the repository.
+4. Install "Qingping Sticky" and restart Home Assistant.
+5. Add the device: Settings → Devices & services → "Add integration" → "Qingping Sticky". The device must be within range of the Bluetooth adapter; CGD1 and CGC1 transmit data packets infrequently, so discovery may take a while.
 
-## Ручная установка
+## Manual installation
 
-1. Скачайте репозиторий как ZIP (кнопка Code → Download ZIP) или склонируйте его.
-2. Скопируйте каталог `custom_components/qingping` из репозитория в `<config>/custom_components/qingping` вашего экземпляра Home Assistant, где `<config>` — каталог конфигурации Home Assistant.
-3. Перезапустите Home Assistant и добавьте устройство, как описано выше.
+1. Download the repository as a ZIP (Code → Download ZIP) or clone it.
+2. Copy the `custom_components/qingping` directory from the repository into `<config>/custom_components/qingping` on your Home Assistant instance, where `<config>` is the Home Assistant configuration directory.
+3. Restart Home Assistant and add the device as described above.
 
-## Совместимость при обновлении Home Assistant
+## Home Assistant upgrade compatibility
 
-- Интеграция собрана с базовой версией Core 2026.12.2. Совместимость custom-копии с новыми версиями Home Assistant не гарантирована — после каждого обновления Home Assistant проверяйте работу интеграции. Копия отстаёт от core-версии: исправления и новые возможности upstream применяются только после обновления этой custom-копии.
-- Если обновление Home Assistant меняет интеграцию `qingping` (например, контракт загрузки или требования к библиотеке), custom-копия может перестать загружаться. В этом случае удалите `custom_components/qingping`, перезапустите Home Assistant и проверьте, не появилась ли в этом репозитории обновлённая сборка.
-- После каждого обновления Home Assistant сверяйте базовую версию в этом README с версией вашего экземпляра.
+- The integration is built from the Core baseline 2026.12.2. Compatibility of the custom copy with newer Home Assistant versions is not guaranteed — verify the integration after every Home Assistant upgrade. The copy lags behind the core version: upstream fixes and features apply only after this custom copy is updated.
+- If a Home Assistant update changes the `qingping` integration (for example, the setup contract or library requirements), the custom copy may fail to load. In that case remove `custom_components/qingping`, restart Home Assistant, and check whether an updated build has appeared in this repository.
+- After each Home Assistant upgrade, compare the baseline version in this README with your instance version.
 
-## Проверка
+## Verification
 
-Команды используют зафиксированный стек из `requirements-test.txt` (`pytest-homeassistant[bluetooth]==2026.12.2`, `qingping-ble==1.3.0`, `ruff==0.14.10`).
+The commands use the stack pinned in `requirements-test.txt` (`pytest-homeassistant[bluetooth]==2026.12.2`, `qingping-ble==1.3.0`, `ruff==0.14.10`).
 
-Во время выполнения интеграция требует `qingping-ble>=1.3.0` — минимум, совместимый с Home Assistant, поскольку Home Assistant Core уже зависит от этого пакета; тестовый стек выше, напротив, зафиксирован на точной версии 1.3.0 для воспроизводимости.
+At runtime the integration requires `qingping-ble>=1.3.0` — the Home Assistant-compatible minimum, since Home Assistant Core already depends on the package — while the test stack above stays pinned to exactly 1.3.0 for reproducibility.
 
 ```bash
 python -m pip install -r requirements-test.txt
@@ -74,24 +74,24 @@ python -m ruff format --check .
 python scripts/check_public_data.py
 ```
 
-Поведенческие тесты на официальном стеке Home Assistant (`pytest-homeassistant`) требуют Linux и запускаются только на Linux. Статические проверки, тесты метаданных и проверка публичных данных платформонезависимы.
+The official Home Assistant behavior tests (`pytest-homeassistant`) require Linux and run only on Linux. Static checks, metadata tests, and the public-data check are platform-independent.
 
-## Устранение неполадок
+## Troubleshooting
 
-- «Интеграция не появляется в HACS» — проверьте, что репозиторий `yugarbar/ha-qingping-sticky` добавлен как custom repository с категорией «Integration».
-- «Устройство не обнаруживается» — убедитесь, что Bluetooth-адаптер работает, устройство включено и находится в зоне приёма. CGD1 и CGC1 передают пакеты данных нерегулярно — подождите пару минут на шаге обнаружения.
-- «Датчики CGD1/CGC1 всё равно показывают unavailable» — убедитесь, что после установки был выполнен перезапуск Home Assistant и что установлена версия 1.0.0; флаг «сонного устройства» сохраняется после первого принятого пакета данных.
-- «После обновления Home Assistant интеграция ведёт себя иначе» — см. раздел «Совместимость при обновлении Home Assistant».
-- «Как вернуть core-интеграцию» — удалите каталог `custom_components/qingping` и перезапустите Home Assistant: core-версия снова станет активной, и её автоматические обновления возобновятся.
+- "The integration does not appear in HACS" — make sure `yugarbar/ha-qingping-sticky` was added as a custom repository with the "Integration" category.
+- "The device is not discovered" — check that the Bluetooth adapter works and the device is powered on and in range. CGD1 and CGC1 transmit data packets infrequently — give discovery a couple of minutes.
+- "CGD1/CGC1 sensors still show unavailable" — make sure Home Assistant was restarted after installation and that version 1.0.0 is installed; the sleepy flag is persisted after the first received data packet.
+- "The integration behaves differently after a Home Assistant upgrade" — see "Home Assistant upgrade compatibility".
+- "How do I return to the core integration" — delete the `custom_components/qingping` directory and restart Home Assistant: the core version becomes active again and its automatic updates resume.
 
-## Лицензии и указание авторства
+## Licenses and attribution
 
-- Файлы интеграции, производные от Home Assistant Core, лицензированы под Apache-2.0 (авторство Home Assistant Authors); текст лицензии — в `LICENSE`. Изменённые относительно upstream файлы помечены в шапке и перечислены в `NOTICE`.
-- Оригинальные файлы проекта (документация, скрипты, тесты) лицензированы под MIT; текст — в `LICENSE-MIT`.
-- `NOTICE` фиксирует лицензионную принадлежность каждого файла.
+- Integration files derived from Home Assistant Core are licensed under Apache-2.0 (copyright the Home Assistant Authors); the license text is in `LICENSE`. Files modified from upstream are marked in their headers and listed in `NOTICE`.
+- Original project files (documentation, scripts, tests) are licensed under MIT; the text is in `LICENSE-MIT`.
+- `NOTICE` records the license scope of every file.
 
-## Участие в проекте и безопасность
+## Contributing and security
 
-- Как внести вклад — `CONTRIBUTING.md`.
-- О проблемах безопасности сообщайте приватно через [GitHub security advisories](https://github.com/yugarbar/ha-qingping-sticky/security/advisories/new) — инструкция в `SECURITY.md`. Не публикуйте токены доступа, приватные IP-адреса или персональные пути в открытых issues.
-- Сообщения об ошибках и пожелания — через шаблоны GitHub issues.
+- To contribute, see `CONTRIBUTING.md`.
+- Report security issues privately via [GitHub security advisories](https://github.com/yugarbar/ha-qingping-sticky/security/advisories/new) — see `SECURITY.md` for instructions. Do not post access tokens, private IP addresses, or personal paths in public issues.
+- Bug reports and feature requests go through the GitHub issue templates.

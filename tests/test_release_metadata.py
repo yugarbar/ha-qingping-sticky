@@ -146,7 +146,7 @@ def test_brand_assets_follow_official_hacs_layout():
 
 def test_readmes_render_the_source_logo():
     markdown = "![Qingping Sticky](qingping-logo.png)"
-    for name in ("README.md", "README.en.md"):
+    for name in ("README.md", "README.ru.md"):
         text = (REPO_ROOT / name).read_text(encoding="utf-8")
         assert markdown in text
 
